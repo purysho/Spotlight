@@ -1,0 +1,19 @@
+node_modules/
+dist/
+dist-desktop/
+release/
+test-results/
+playwright-report/
+blob-report/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+wrangler.jsonc
+freecode.jsonc
+.env
+.env.*
+!.env.example
+# Generated at build time from public/icons/icon.svg
+public/icons/*.png
+build/icon.png

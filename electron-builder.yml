@@ -1,0 +1,73 @@
+appId: io.github.purysho.spotlight
+productName: Spotlight
+copyright: Copyright © 2026 Oliver Mclennan (Purysho)
+artifactName: Spotlight-${os}-${arch}.${ext}
+directories:
+  output: dist-desktop
+  buildResources: build
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+asar: true
+compression: maximum
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.png
+  artifactName: Spotlight-Windows-x64-Setup.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Spotlight
+  uninstallDisplayName: Spotlight
+  deleteAppDataOnUninstall: false
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  category: public.app-category.education
+  icon: build/icon.png
+  artifactName: Spotlight-macOS-${arch}.${ext}
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  minimumSystemVersion: '11.0'
+dmg:
+  title: Spotlight ${version}
+  artifactName: Spotlight-macOS-${arch}.${ext}
+  sign: false
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  category: Education
+  icon: build/icon.png
+  executableName: spotlight
+  syncDesktopName: true
+  maintainer: Oliver Mclennan (Purysho) <purysho@users.noreply.github.com>
+  artifactName: Spotlight-Linux-x64.${ext}
+  synopsis: Classroom participation selector and progress tracker
+  description: Every student. A chance to shine. A private, offline-first classroom participation selector and progress tracker by Purysho.
+  desktop:
+    entry:
+      Name: Spotlight
+      Comment: Classroom participation selector and progress tracker
+      Categories: Education;Utility;
+deb:
+  packageName: spotlight
+  artifactName: Spotlight-Linux-x64.${ext}
+appImage:
+  artifactName: Spotlight-Linux-x64.${ext}

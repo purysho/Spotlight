@@ -1,0 +1,196 @@
+name: Desktop release
+
+"on":
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Check version and tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is_tag: ${{ steps.version.outputs.is_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches package.json
+        id: version
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "is_tag=true" >> "$GITHUB_OUTPUT"
+            if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+              echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${version}." >&2
+              exit 1
+            fi
+            echo "Tag v${version} matches package.json."
+          else
+            echo "is_tag=false" >> "$GITHUB_OUTPUT"
+            echo "Manual candidate build for v${version}: artifacts only, no Release will be published."
+          fi
+
+  build:
+    name: Package ${{ matrix.label }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            os: windows-latest
+            arch: x64
+            build_flag: --win --x64
+            artifact: spotlight-windows-x64
+            paths: dist-desktop/Spotlight-Windows-x64-Setup.exe
+          - label: macOS arm64
+            os: macos-latest
+            arch: arm64
+            build_flag: --mac dmg --arm64
+            artifact: spotlight-macos-arm64
+            paths: dist-desktop/Spotlight-macOS-arm64.dmg
+          - label: macOS x64
+            os: macos-15-intel
+            arch: x64
+            build_flag: --mac dmg --x64
+            artifact: spotlight-macos-x64
+            paths: dist-desktop/Spotlight-macOS-x64.dmg
+          - label: Linux x64
+            os: ubuntu-latest
+            arch: x64
+            build_flag: --linux --x64
+            artifact: spotlight-linux-x64
+            paths: |
+              dist-desktop/Spotlight-Linux-x64.AppImage
+              dist-desktop/Spotlight-Linux-x64.deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SPOTLIGHT_SMOKE_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build desktop bundle (relative base)
+        run: npm run build:desktop
+
+      - name: Install Linux packaging and smoke libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xdg-utils libatspi2.0-0 libsecret-1-0
+
+      - name: Package with electron-builder
+        run: npx electron-builder ${{ matrix.build_flag }} --publish never
+
+      - name: Smoke launch unpacked build (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/smoke-unpacked.mjs
+
+      - name: Smoke launch unpacked build (macOS and Windows)
+        if: runner.os != 'Linux'
+        run: node scripts/smoke-unpacked.mjs
+
+      - name: Upload candidate platform artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.paths }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish tagged GitHub Release
+    if: needs.version.outputs.is_tag == 'true' && startsWith(github.ref, 'refs/tags/v')
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download Windows x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-windows-x64
+          path: artifacts
+
+      - name: Download macOS arm64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-macos-arm64
+          path: artifacts
+
+      - name: Download macOS x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-macos-x64
+          path: artifacts
+
+      - name: Download Linux x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-linux-x64
+          path: artifacts
+
+      - name: Generate and verify SHA256SUMS.txt
+        shell: bash
+        run: |
+          node scripts/verify-artifacts.mjs artifacts --write-sums
+          node scripts/verify-artifacts.mjs artifacts
+          cat artifacts/SHA256SUMS.txt
+
+      - name: Refuse to overwrite an existing Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${GITHUB_REF_NAME} already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+
+      - name: Create GitHub Release with fixed assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes_file="docs/release-notes-${GITHUB_REF_NAME}.md"
+          if [ ! -f "${notes_file}" ]; then
+            echo "Release notes file not found: ${notes_file}" >&2
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" artifacts/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --verify-tag \
+            --title "Spotlight ${GITHUB_REF_NAME}" \
+            --notes-file "${notes_file}"
