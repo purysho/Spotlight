@@ -1,6 +1,6 @@
 # Release and installation guide
 
-Spotlight version **1.0.0** is built from `purysho/Spotlight`. The only supported source of published installers is a GitHub Release created by `.github/workflows/desktop-release.yml` from a pushed `v1.0.0` tag. A manual workflow run builds downloadable candidate artifacts but never creates a Release.
+Spotlight version **1.0.0** is built from `purysho/Spotlight`. The only supported source of published installers is a GitHub Release created by `.github/workflows/desktop-release.yml`, which appears in the Actions tab as **Build desktop apps**, from a pushed `v1.0.0` tag. A manual workflow run builds, smoke-checks and verifies downloadable candidate artifacts but never creates a Release.
 
 ## Release assets
 
@@ -29,10 +29,26 @@ These five files are the complete installable set. Every tagged Release must con
    ```
 
    The tag must equal `v` + the `version` field in `package.json`. The workflow fails before building if they differ. Do not create a GitHub Release by hand first: the publish job deliberately refuses to overwrite an existing Release.
-5. Watch **Actions -> Desktop release**. Four native jobs build Windows, macOS arm64, macOS x64 and Linux; each runs a `--smoke` launch check against its unpacked build. The publish job downloads the five artifacts, writes and verifies `SHA256SUMS.txt`, refuses an existing Release, then runs `gh release create` for `v1.0.0` using `docs/release-notes-v1.0.0.md`.
+5. Watch **Actions -> Build desktop apps**. The workflow runs four jobs in order:
+   - `version` checks that the tag equals `v` + the `package.json` version.
+   - `package` builds on four native runners: `windows-latest` (Windows x64 NSIS), `macos-latest` (macOS arm64 DMG), `macos-15-intel` (macOS x64 DMG) and `ubuntu-latest` (Linux x64 AppImage + `.deb`). Each runs a `--smoke` launch check against its unpacked build and uploads its installer(s) as a workflow artifact.
+   - `verify` downloads all five installers, writes `SHA256SUMS.txt`, re-verifies every checksum and uploads the checksums as the `spotlight-checksums` artifact.
+   - `publish` runs only for a pushed `v*` tag and the workflow's only `contents: write` permission. It re-verifies the five assets against `SHA256SUMS.txt`, refuses to overwrite an existing Release, then runs `gh release create` for `v1.0.0` using `docs/release-notes-v1.0.0.md`.
 6. Open **Releases** and confirm all six files are attached. The PWA's "Not released yet" tags can then be updated in a later commit (the app intentionally keeps them pending until assets really exist).
 
-A manual **Run workflow** on `Desktop release` builds candidate artifacts for seven days without publishing. This is the safe way to test packaging before tagging.
+### Test packaging without publishing (manual run)
+
+Open **Actions -> Build desktop apps -> Run workflow**, choose the branch and run it. The same `package` jobs build all five installers and run the unpacked `--smoke` checks, and `verify` checksums everything, but `publish` is skipped because the run is not a `v*` tag. When the run finishes, its **Summary** page lists five downloadable artifacts kept for seven days:
+
+| Artifact | Contents |
+| --- | --- |
+| `spotlight-windows-x64` | `Spotlight-Windows-x64-Setup.exe` |
+| `spotlight-macos-arm64` | `Spotlight-macOS-arm64.dmg` |
+| `spotlight-macos-x64` | `Spotlight-macOS-x64.dmg` |
+| `spotlight-linux-x64` | `Spotlight-Linux-x64.AppImage` and `Spotlight-Linux-x64.deb` |
+| `spotlight-checksums` | `SHA256SUMS.txt` |
+
+Download them before the seven-day expiry. A manual run never creates or modifies a Release.
 
 ## Local commands
 
@@ -53,7 +69,7 @@ node scripts/verify-artifacts.mjs <release-directory>
 
 - CI: read-only contents; typecheck, lint, unit tests, build, dist verification and Playwright.
 - Pages: `pages: write` and `id-token: write`, deploying only `dist/`.
-- Desktop release: `contents: write` only for the publish job's token; uploads are candidate artifacts, and publication happens only when `GITHUB_REF_TYPE=tag` and the tag starts with `v`.
+- Build desktop apps: workflow-level `contents: read`; `contents: write` is granted only to the `publish` job, which runs only when `version` reports `is_tag=true` (the tag equals `v` + `package.json` version) and the ref starts with `refs/tags/v`. Manual runs and their artifact uploads use the read-only token and never create a Release.
 - The default GitHub token is sufficient; no repository secrets are required for unsigned builds. Signing/notarisation, if added later, must use repository secrets and must not be placed in the source archive.
 - Nothing in the desktop workflows runs on a pull request, so fork code cannot obtain a write token.
 

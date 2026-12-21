@@ -12,11 +12,11 @@ Spotlight is a free, private, offline-first classroom participation selector and
 - Attendance and pause controls, participation coverage goal, optional countdown timer, quiet question prompt and private participation record.
 - Separate projector window and single-screen stage that receive only a sanitised public payload - never the roster, attendance, counts, notes or history. Leaving single-screen stage shows a neutral cover first.
 - Optional **Complex mode** with teacher-defined skills and private, optional 1-5 observations that never affect selection.
-- English (UK) and Simplified Chinese interface, light/dark/system theme, reduced-motion support.
+- English (UK) and Simplified Chinese interface, light/dark/system theme with readable contrast across dialogs, forms, sidebar, session controls and the stage preview, and reduced-motion support.
 - Strict versioned JSON backup export/import with replace or merge, and CSV formula-injection protection.
 - Installable **PWA** (manifest, generated icons, versioned service worker, offline app shell).
 - Hardened **Electron** desktop app (sandboxed renderer, custom `app://spotlight` protocol, minimal preload bridge, denied permissions/navigation/popups).
-- Packaging configuration and GitHub Actions for CI, GitHub Pages and tag-only desktop Releases.
+- Packaging configuration and GitHub Actions for CI, GitHub Pages and a **Build desktop apps** workflow: tag pushes publish Releases, while manual runs build, smoke-check, checksum-verify and upload candidate installers without publishing.
 
 ## Where pupil data lives
 
@@ -73,7 +73,7 @@ This ZIP is the **source project**, not the installers. Upload it to GitHub, the
    git push origin v1.0.0
    ```
 
-4. Watch **Actions -> Desktop release**. Only a pushed `v*` tag publishes. It builds on native runners, smoke-checks each unpacked app, writes and verifies `SHA256SUMS.txt`, refuses to overwrite an existing Release and attaches the fixed assets:
+4. Watch **Actions -> Build desktop apps**. Only a pushed `v*` tag publishes. Four native runners build the apps and smoke-check each unpacked build, a `verify` job writes and verifies `SHA256SUMS.txt`, and the tag-only `publish` job refuses to overwrite an existing Release before attaching the fixed assets:
 
 | Platform | Release asset | Install experience |
 | --- | --- | --- |
@@ -83,21 +83,28 @@ This ZIP is the **source project**, not the installers. Upload it to GitHub, the
 | Linux x64 | `Spotlight-Linux-x64.AppImage` | Portable single file; mark executable and run. |
 | Linux x64 | `Spotlight-Linux-x64.deb` | Debian/Ubuntu package with desktop-menu entry. |
 
-A manual **Run workflow** builds seven-day candidate artifacts only; it never creates a Release. No Release, Pages deployment or installer download exists until the owner completes the steps above.
+**Want to test the desktop build without releasing?** Open **Actions -> Build desktop apps -> Run workflow**. A manual run uses the same native runners, smoke checks and checksum verification, and its Summary page offers five seven-day artifacts: `spotlight-windows-x64`, `spotlight-macos-arm64`, `spotlight-macos-x64`, `spotlight-linux-x64` (AppImage and `.deb`) and `spotlight-checksums` (`SHA256SUMS.txt`). It never creates a Release. No Release, Pages deployment or installer download exists until the owner completes the steps above.
 
 ## Verified in this workspace
 
-Linux verification against the committed lockfile:
+Linux verification against the committed lockfile.
+
+Final rerun after the UI-readability and workflow changes:
 
 - `npm run typecheck`: passed.
 - `npm run lint`: 0 errors, 27 style warnings.
 - `npm test`: 54 passed.
 - `npm run build` + `node scripts/verify-dist.mjs`: passed (8 files, PWA assets present, no remote runtime assets).
 - `npm run test:e2e`: 7 passed in one full run against production `dist/`, including reload persistence with zero off-origin requests and projector payload sanitisation.
+- `.github/workflows/desktop-release.yml` parsed: **Build desktop apps**; `version → package → verify → publish`; only `publish` has `contents: write` and only a pushed `v*` tag reaches it.
+- Light and dark screenshots (desktop 1440x960, mobile 390x844) of the classes, import modal, session, pending selection, stage, neutral cover, history, class detail, roster editor and settings views were captured and inspected; no page errors.
+
+Earlier in the same release cycle (before the UI text and workflow edits; Electron and packaging config unchanged since):
+
 - `npm run build:desktop`: passed. Linux electron-builder produced `Spotlight-Linux-x64.AppImage` (~86 MB) and `Spotlight-Linux-x64.deb` (~87 MB); the `.deb` carries package `spotlight` 1.0.0, the desktop entry and icons.
 - Unpacked Electron `--smoke` under `xvfb-run` passed (`SMOKE_OK`, `app://spotlight`, bridge present, no Node globals); the extracted AppImage's `AppRun --smoke` also passed. Full details are in [release notes](docs/release-notes-v1.0.0.md).
 
-Not verified here: Windows and macOS installers cannot be built or launched in this Linux workspace; they depend on the native GitHub Actions jobs. No public Release, Pages deployment or signed/notarised installer exists yet.
+Not verified here: Windows and macOS installers cannot be built or launched in this Linux workspace; they depend on the native GitHub Actions jobs. The **Build desktop apps** workflow has not been executed on GitHub yet. No public Release, Pages deployment or signed/notarised installer exists yet.
 
 ## Known limitations
 

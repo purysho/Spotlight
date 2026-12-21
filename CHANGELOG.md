@@ -16,7 +16,7 @@ First complete source release. It is ready to publish as `v1.0.0`; binaries beco
 - Private participation history, session CSV exports, history limit controls and opt-in retention.
 - Complex mode with teacher-defined skills and optional private 1-5 observations that never influence selection.
 - Separate projector window and single-screen stage that receive only a sanitised public payload; neutral cover before teacher controls return.
-- English (UK) and Simplified Chinese UI, light/dark/system theme and reduced-motion support.
+- English (UK) and Simplified Chinese UI, light/dark/system theme and reduced-motion support, built on semantic colour tokens so dialogs, forms, sidebar, session controls and the stage preview stay readable in both themes (including a mobile top bar fix).
 - Installable PWA manifest, generated SVG-derived icons, versioned service worker and offline app shell.
 - Hardened Electron desktop shell (`app://spotlight`, sandboxed renderer, minimal preload bridge, denied permissions/navigation/popups).
 - electron-builder configuration for Windows x64 NSIS, macOS arm64/x64 DMG and Linux x64 AppImage + Debian package, with fixed artifact names.

@@ -1,4 +1,4 @@
-name: Desktop release
+name: Build desktop apps
 
 "on":
   push:
@@ -39,35 +39,35 @@ jobs:
             echo "Tag v${version} matches package.json."
           else
             echo "is_tag=false" >> "$GITHUB_OUTPUT"
-            echo "Manual candidate build for v${version}: artifacts only, no Release will be published."
+            echo "Manual candidate build for v${version}: all five installers will be built and verified as workflow artifacts, but no Release will be published."
           fi
 
-  build:
-    name: Package ${{ matrix.label }}
+  package:
+    name: Build ${{ matrix.label }}
     needs: version
     strategy:
       fail-fast: false
       matrix:
         include:
-          - label: Windows x64
+          - label: Windows x64 installer
             os: windows-latest
             arch: x64
             build_flag: --win --x64
             artifact: spotlight-windows-x64
             paths: dist-desktop/Spotlight-Windows-x64-Setup.exe
-          - label: macOS arm64
+          - label: macOS Apple Silicon DMG
             os: macos-latest
             arch: arm64
             build_flag: --mac dmg --arm64
             artifact: spotlight-macos-arm64
             paths: dist-desktop/Spotlight-macOS-arm64.dmg
-          - label: macOS x64
+          - label: macOS Intel DMG
             os: macos-15-intel
             arch: x64
             build_flag: --mac dmg --x64
             artifact: spotlight-macos-x64
             paths: dist-desktop/Spotlight-macOS-x64.dmg
-          - label: Linux x64
+          - label: Linux AppImage and .deb
             os: ubuntu-latest
             arch: x64
             build_flag: --linux --x64
@@ -113,7 +113,7 @@ jobs:
         if: runner.os != 'Linux'
         run: node scripts/smoke-unpacked.mjs
 
-      - name: Upload candidate platform artifacts
+      - name: Upload platform installer
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -121,14 +121,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    name: Publish tagged GitHub Release
-    if: needs.version.outputs.is_tag == 'true' && startsWith(github.ref, 'refs/tags/v')
-    needs: [version, build]
+  verify:
+    name: Verify installers and checksums
+    needs: [version, package]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -166,6 +163,67 @@ jobs:
         shell: bash
         run: |
           node scripts/verify-artifacts.mjs artifacts --write-sums
+          node scripts/verify-artifacts.mjs artifacts
+          cat artifacts/SHA256SUMS.txt
+
+      - name: Upload verified checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotlight-checksums
+          path: artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish tagged GitHub Release
+    if: needs.version.outputs.is_tag == 'true' && startsWith(github.ref, 'refs/tags/v')
+    needs: [version, package, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download Windows x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-windows-x64
+          path: artifacts
+
+      - name: Download macOS arm64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-macos-arm64
+          path: artifacts
+
+      - name: Download macOS x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-macos-x64
+          path: artifacts
+
+      - name: Download Linux x64
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-linux-x64
+          path: artifacts
+
+      - name: Download verified checksums
+        uses: actions/download-artifact@v4
+        with:
+          name: spotlight-checksums
+          path: artifacts
+
+      - name: Verify release assets against SHA256SUMS.txt
+        shell: bash
+        run: |
           node scripts/verify-artifacts.mjs artifacts
           cat artifacts/SHA256SUMS.txt
 

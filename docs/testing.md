@@ -24,22 +24,30 @@
 
 ## What was run for this version
 
-In a temporary Linux workspace with a clean install of the committed lockfile:
+In a Linux workspace with a clean install of the committed lockfile.
+
+Final rerun after the UI-readability and workflow changes:
 
 - `npm run typecheck`: passed.
 - `npm run lint`: 0 errors, 27 warnings (style-related rules in tests/scripts).
 - `npm test`: 3 files, 54 tests passed.
-- `npm run build` and `node scripts/verify-dist.mjs`: passed; PWA assets and no remote runtime assets confirmed.
+- `npm run build` and `node scripts/verify-dist.mjs`: passed; 8 files, PWA assets and no remote runtime assets confirmed.
 - `npm run test:e2e`: 7 tests passed in one run against production `dist/`.
+- `.github/workflows/desktop-release.yml` parsed with `js-yaml`: name **Build desktop apps**; triggers `push` (tags `v*`) and `workflow_dispatch`; jobs `version → package → verify → publish`; top-level `contents: read` with `contents: write` only on `publish`; `publish` guarded by `needs.version.outputs.is_tag == 'true' && startsWith(github.ref, 'refs/tags/v')`. `ci.yml`, `pages.yml` and `electron-builder.yml` also parsed.
+- Theme and layout review: Playwright Chromium screenshots at 1440x960 in light and dark colour schemes, plus 390x844 mobile in both schemes, covering the classes empty state, create/import preview modal, demo session, pending selection card, single-screen stage, neutral cover, end-session modal, history, class detail with complex mode, roster editor and settings. No page errors. This was a screenshot inspection, not an automated contrast assertion.
+
+Earlier in the same release cycle (before the UI text and workflow edits; Electron, `electron-builder.yml` and the packaging scripts were unchanged afterwards):
+
 - `npm run build:desktop`: passed.
 - Linux electron-builder 26.18.0 (Electron 39.8.10, `--linux --x64 --publish never`): produced `Spotlight-Linux-x64.AppImage` (~86 MB) and `Spotlight-Linux-x64.deb` (~87 MB). The `.deb` metadata showed package `spotlight` 1.0.0, amd64, MIT, desktop entry and icons.
 - Unpacked Linux Electron `--smoke` under `xvfb-run -a`: passed (`SMOKE_OK`, `app://spotlight`, bridge present, no Node globals). The AppImage's extracted `AppRun --smoke` also passed.
-- Workflow and builder YAML parsed successfully with `js-yaml`.
 
 See [Release notes](release-notes-v1.0.0.md) for the complete v1.0.0 summary.
 
 ## Not covered in this workspace
 
+- The **Build desktop apps** workflow has been parsed and reviewed locally but not executed on GitHub; its first real run will be the owner's manual candidate build or tag push.
+- There is no automated visual-regression or contrast assertion; theme readability was checked by capturing and inspecting screenshots.
 - Windows and macOS installers, code signing/notarisation and native smoke launches must run on their own GitHub Actions runners.
 - No manual screen-reader, high-contrast or real-classroom pilot has been performed.
 - The service-worker offline reload is exercised only indirectly; a dedicated offline/airplane-mode browser test is still recommended.

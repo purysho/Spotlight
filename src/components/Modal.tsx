@@ -31,7 +31,7 @@ export function Modal({ title, children, footer, onClose, closeLabel, size = 'md
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={`modal modal-${size}`}
       aria-labelledby={titleId}
       data-testid={testId}
       onCancel={(event) => {
@@ -42,7 +42,7 @@ export function Modal({ title, children, footer, onClose, closeLabel, size = 'md
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={`modal-card modal-${size}`}>
+      <div className="modal-card">
         <header className="modal-head">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label={closeLabel}>

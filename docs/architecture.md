@@ -61,6 +61,25 @@ The teacher window computes a `PublicStagePayload` from the session and sends it
 - The projector window has no preload bridge. A single-instance lock focuses the existing window on relaunch.
 - The `--smoke` flag loads the app, waits for the real DOM, and exits 0 only when the bridge exists, `location.protocol === 'app:'`, a heading rendered and Node globals are absent.
 
+## UI theming and layout
+
+`src/styles/app.css` is the single stylesheet. Colour is expressed through semantic custom properties on `:root`, with overrides under `@media (prefers-color-scheme: dark)` and `:root[data-theme="dark"]` / `:root[data-theme="light"]`:
+
+- Surfaces: `--cream` (page background), `--paper`, `--surface`, `--surface-2`, `--line`, `--line-strong`.
+- Text: `--ink`, `--ink-2`, `--muted`, `--placeholder`, and `--on-brand` for text and icon strokes on navy `--brand-ink` surfaces such as the sidebar, toast, dark buttons, stage preview, neutral cover and projector. `--cream` turns dark in dark mode and must never be used as text colour on those surfaces.
+- Accents and states: `--teal` (fills and buttons), `--teal-ink` (text and links), `--amber`, `--focus`, `--danger` / `--danger-ink` / `--danger-surface` / `--danger-border`, and `--warning-surface` / `--warning-border` / `--warning-ink`. `color-scheme` is set on the root so native controls match the active theme.
+
+Dialogs are native `<dialog>` elements in `src/components/Modal.tsx` carrying `modal modal-sm`, `modal-md` or `modal-lg`, with an inner `.modal-card`. `dialog.modal` sets its own colour, background, border and `::backdrop`, because the browser default dialog colour does not follow the page theme.
+
 ## Packaging
 
 `electron-builder.yml` targets Windows x64 NSIS (per-user, one-click), macOS arm64/x64 DMG and Linux x64 AppImage + Debian package. Fixed artifact names are checked by `scripts/verify-artifacts.mjs`. Linux package outputs are generated locally and in CI on Ubuntu; Windows and macOS packages are produced only by their native GitHub Actions runners. See [Release](release.md).
+
+`.github/workflows/desktop-release.yml` is named **Build desktop apps**. It runs on a pushed `v*` tag or manual `workflow_dispatch` and has four jobs:
+
+1. `version` reads `package.json`, checks that a tag equals `v` + version, and outputs `version` and `is_tag`.
+2. `package` is a four-entry matrix: `windows-latest` (`--win --x64`), `macos-latest` (`--mac dmg --arm64`), `macos-15-intel` (`--mac dmg --x64`) and `ubuntu-latest` (`--linux --x64`, producing both AppImage and `.deb`). Each builds `build:desktop`, packages with `--publish never`, runs `scripts/smoke-unpacked.mjs` against its unpacked output, and uploads its installer(s) as a seven-day artifact.
+3. `verify` downloads all five installers, writes and re-verifies `SHA256SUMS.txt` with `scripts/verify-artifacts.mjs`, and uploads it as `spotlight-checksums`.
+4. `publish` runs only for a pushed `v*` tag, holds the workflow's only `contents: write` permission, re-verifies the checksums, refuses to overwrite an existing Release and creates the Release with `gh release create` using `docs/release-notes-<tag>.md`.
+
+Manual runs therefore produce candidate artifacts and checksums (five workflow artifacts containing six files) without publishing anything.

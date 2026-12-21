@@ -24,9 +24,9 @@ export function BrandMark({ size = 40, ...props }: { size?: number } & SVGProps<
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false" {...props}>
       <rect width="48" height="48" rx="14" fill="var(--brand-ink)" />
       <path d="M24 5.5 34.5 27H13.5L24 5.5Z" fill="var(--amber)" opacity="0.94" />
-      <path d="M24 11.5 30.6 27H17.4L24 11.5Z" fill="var(--cream)" opacity="0.72" />
+      <path d="M24 11.5 30.6 27H17.4L24 11.5Z" fill="var(--on-brand)" opacity="0.72" />
       <ellipse cx="24" cy="34" rx="13.5" ry="5.5" fill="var(--teal)" />
-      <ellipse cx="24" cy="34" rx="13.5" ry="5.5" stroke="var(--cream)" strokeOpacity="0.55" strokeWidth="1.2" />
+      <ellipse cx="24" cy="34" rx="13.5" ry="5.5" stroke="var(--on-brand)" strokeOpacity="0.55" strokeWidth="1.2" />
       <ellipse cx="24" cy="34" rx="6.3" ry="2.4" fill="var(--amber)" />
     </svg>
   );

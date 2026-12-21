@@ -469,7 +469,7 @@ export function App() {
       </div>
 
       <nav className="mobile-nav" aria-label={t('navMain')}>
-        {navItems.map((item) => <a key={item.id} href={`#/${item.hash}`} className={item.active ? 'is-active' : ''} aria-current={item.active ? 'page' : undefined}>{item.icon}<span>{item.label}</span></a>)}
+        {navItems.map((item) => <a key={item.id} href={`#/${item.hash}`} className={`nav-item${item.active ? ' is-active' : ''}`} aria-current={item.active ? 'page' : undefined}>{item.icon}<span>{item.label}</span></a>)}
       </nav>
 
       {importTarget ? <ImportModal mode={importTarget === 'create' ? 'create' : 'add'} locale={settings.locale} t={t} existingPupils={importTarget === 'create' ? [] : importTarget.cls.pupils} existingTitle={importTarget === 'create' ? '' : importTarget.cls.title} onClose={() => setImportTarget(null)} onConfirm={confirmImport} /> : null}
