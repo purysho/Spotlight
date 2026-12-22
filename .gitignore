@@ -16,4 +16,5 @@ freecode.jsonc
 !.env.example
 # Generated at build time from public/icons/icon.svg
 public/icons/*.png
+!public/icons/social-preview.png
 build/icon.png

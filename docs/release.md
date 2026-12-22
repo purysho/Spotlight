@@ -34,7 +34,22 @@ These five files are the complete installable set. Every tagged Release must con
    - `package` builds on three runner images: `windows-latest` (Windows x64 NSIS), `macos-15-intel` (both macOS DMGs) and `ubuntu-latest` (Linux x64 AppImage + `.deb`). The Apple Silicon DMG is cross-packaged on the Intel macOS image with `--mac dmg --arm64` (see the note below). Windows, the Intel DMG and both Linux packages run a `--smoke` launch check against their unpacked build; the Apple Silicon DMG is verified by mounting the image and checking the bundle version and arm64 Mach-O architecture (`scripts/verify-macos-dmg.mjs`). Each job uploads its installer(s) as a workflow artifact.
    - `verify` downloads all five installers, writes `SHA256SUMS.txt`, re-verifies every checksum and uploads the checksums as the `spotlight-checksums` artifact.
    - `publish` runs only for a pushed `v*` tag and the workflow's only `contents: write` permission. It re-verifies the five assets against `SHA256SUMS.txt`, refuses to overwrite an existing Release, then runs `gh release create` for `v1.0.0` using `docs/release-notes-v1.0.0.md`.
-6. Open **Releases** and confirm all six files are attached. The PWA's "Not released yet" tags can then be updated in a later commit (the app intentionally keeps them pending until assets really exist).
+6. Open **Releases** and confirm all six files are attached. Only then switch the README and the app from "pending" to live in a follow-up commit — see [After the Release is published](#after-the-release-is-published).
+
+### After the Release is published
+
+The README buttons already point at `https://github.com/purysho/Spotlight/releases/latest/download/<asset>` for the five fixed filenames, so they start working the moment the Release exists. The app and README deliberately still say "pending" until then. Once the `v1.0.0` Release page shows `Spotlight-Windows-x64-Setup.exe`, `Spotlight-macOS-arm64.dmg`, `Spotlight-macOS-x64.dmg`, `Spotlight-Linux-x64.AppImage`, `Spotlight-Linux-x64.deb` and `SHA256SUMS.txt`:
+
+- Remove the **Release status: pending** blockquote from `README.md` (keep the buttons and hero).
+- In `src/App.tsx`, drop the `pending-tag` "Not released yet" chips from the download rows, and update `downloadPending` / `downloadUnavailable` in `src/i18n/en-GB.ts` and `zh-Hans.ts`.
+- Update the pending notes in `HANDOFF.md`, `marketing/copy.md` and `docs/release-notes-v1.0.0.md`.
+- Re-run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run verify:dist`, `npm run test:e2e`, then `npm run package:source` and upload through GitHub Desktop.
+
+### README artwork and screenshots
+
+- Hero: edit `scripts/hero.html`, then `npm run render:hero` writes `public/icons/social-preview.png` (1600x900). `.gitignore` excludes generated `public/icons/*.png` but keeps this file.
+- Screenshots: `npm run build && npm run capture:screenshots` serves `dist/` on port 4187 and writes `public/screenshots/{classes,session,stage,history,zh-hans,mobile}.jpg` from the real UI with the fictional demo class. It needs Playwright Chromium (`npx playwright install chromium`); set `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled browser.
+- `scripts/package-source.py` allowlists those images so they ship in `Spotlight-source.zip`; every other binary stays out of the source archive.
 
 ### Test packaging without publishing (manual run)
 

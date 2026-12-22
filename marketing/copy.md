@@ -59,14 +59,18 @@ Available in English (UK) and Simplified Chinese, with light, dark and system th
 
 > Made Spotlight: a free, private classroom participation selector for teachers. Balanced turns, random draws, a projector that only shows the selected student, and optional skill notes that never affect who is picked. No accounts, no analytics, no cloud. Try the demo: https://purysho.github.io/Spotlight/
 
-## Screenshot shot list for a later capture
+## Screenshots and hero
 
-1. Private workspace / demo class picker (English).
-2. Live session, ready to draw (English).
-3. Pending draw with outcome buttons and the private record.
-4. Projector stage with a selected pupil and timer.
-5. Complex mode skill matrix on a class page.
-6. Simplified Chinese workspace and session.
-7. Neutral cover after leaving single-screen stage.
+The README hero and screenshots are real captures from the production build with the fictional demo class:
 
-Actual screenshots were not committed because the workspace backup allowance is limited and binary PNG/JPEG files are excluded from the source archive. `npm run capture:screenshots` can generate them in a normal local checkout after `npm run build` and Playwright Chromium installation.
+- `public/icons/social-preview.png` — hero artwork (1600x900) from `scripts/hero.html`; regenerate with `npm run render:hero`.
+- `public/screenshots/classes.jpg` — private workspace / demo class picker (English).
+- `public/screenshots/session.jpg` — live session with a pending draw, stage preview and outcome buttons.
+- `public/screenshots/stage.jpg` — single-screen stage showing only the chosen name and public progress.
+- `public/screenshots/history.jpg` — private history summary kept on the device.
+- `public/screenshots/zh-hans.jpg` — Simplified Chinese session UI.
+- `public/screenshots/mobile.jpg` — session at 390px wide.
+
+Regenerate the six screenshots with `npm run capture:screenshots` after `npm run build` (Playwright Chromium required). The capture script uses only the fictional 24-pupil demo class. Earlier shot-list ideas not captured yet: the neutral cover after leaving the stage, and the complex-mode skill matrix on a class page.
+
+Desktop installers are still shown as pending until the `v1.0.0` tag publishes the GitHub Release; the README buttons start resolving at that point. Keep the "pending" wording in any copy written before the Release exists.

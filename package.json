@@ -32,6 +32,7 @@
     "test:e2e": "playwright test",
     "verify:dist": "node scripts/verify-dist.mjs",
     "capture:screenshots": "node scripts/capture-screenshots.mjs",
+    "render:hero": "node scripts/render-hero.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs --write-sums && node scripts/verify-artifacts.mjs",
     "smoke:unpacked": "node scripts/smoke-unpacked.mjs",
     "package:source": "python3 scripts/package-source.py",

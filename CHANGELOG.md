@@ -22,6 +22,7 @@ First complete source release. It is ready to publish as `v1.0.0`; binaries beco
 - electron-builder configuration for Windows x64 NSIS, macOS arm64/x64 DMG and Linux x64 AppImage + Debian package, with fixed artifact names.
 - GitHub Actions for CI, Pages deployment and the **Build desktop apps** workflow: tag-only desktop releases with checksum generation/verification, manual candidate builds that never publish, and the Apple Silicon DMG cross-packaged on the Intel macOS runner (with DMG mount and architecture check) because GitHub's hosted arm64 macOS pool is capacity-constrained.
 - Unit/fairness/session tests, seven Playwright browser flows, dist verification, artifact verification, unpacked smoke check and source packager.
+- Scatter-style README presentation: hero artwork rendered from `scripts/hero.html` to `public/icons/social-preview.png`, six production-build screenshots in `public/screenshots/` captured by `npm run capture:screenshots`, shields.io one-click buttons for every platform pointing at the latest GitHub Release assets behind a clearly labelled pending release status, and README screenshot tables. The source archive ships that README artwork.
 - Project documentation, privacy/accessibility notes, release guide, security policy, contributing guide, handoff notes and marketing copy.
 
 ### Known limitations

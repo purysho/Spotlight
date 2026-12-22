@@ -41,11 +41,26 @@ FORBIDDEN_PARTS = {"node_modules", "dist", "dist-desktop", "release", "artifacts
 FORBIDDEN_SUFFIXES = {".zip", ".log", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm"}
 
 
+def readme_artwork(rel: Path) -> bool:
+    """Binary artwork the README embeds (hero + screenshot tables) ships with the source.
+
+    Everything else binary (build output, captures, videos) stays out of the archive.
+    """
+    if rel.as_posix() == "public/icons/social-preview.png":
+        return True
+    return (
+        len(rel.parts) == 3
+        and rel.parts[0] == "public"
+        and rel.parts[1] == "screenshots"
+        and rel.suffix.lower() in {".jpg", ".jpeg", ".png"}
+    )
+
+
 def wanted(path: Path) -> bool:
     rel = path.relative_to(ROOT)
     if any(part in FORBIDDEN_PARTS for part in rel.parts):
         return False
-    if path.suffix.lower() in FORBIDDEN_SUFFIXES:
+    if path.suffix.lower() in FORBIDDEN_SUFFIXES and not readme_artwork(rel):
         return False
     if path.name in {".DS_Store", "Thumbs.db"} or path.name.startswith(".env"):
         return False
@@ -100,6 +115,17 @@ def main() -> int:
             f"{TOP}/.github/workflows/desktop-release.yml",
             f"{TOP}/scripts/verify-macos-dmg.mjs",
             f"{TOP}/.github/workflows/pages.yml",
+            f"{TOP}/scripts/hero.html",
+            f"{TOP}/scripts/render-hero.mjs",
+            f"{TOP}/scripts/capture-screenshots.mjs",
+            f"{TOP}/public/icons/social-preview.png",
+            f"{TOP}/public/screenshots/.gitkeep",
+            f"{TOP}/public/screenshots/classes.jpg",
+            f"{TOP}/public/screenshots/session.jpg",
+            f"{TOP}/public/screenshots/stage.jpg",
+            f"{TOP}/public/screenshots/history.jpg",
+            f"{TOP}/public/screenshots/zh-hans.jpg",
+            f"{TOP}/public/screenshots/mobile.jpg",
         ]
         missing = [name for name in required if name not in names]
         if missing:

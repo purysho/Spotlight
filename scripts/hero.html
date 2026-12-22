@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Source artwork for public/icons/social-preview.png (1600x900). Render with: npm run render:hero -->
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{position:relative;width:1600px;height:900px;overflow:hidden;background:#FAF7EF;color:#18283D;font-family:"Liberation Sans","DejaVu Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.top{background:#18283D;color:#FAF7EF;padding:38px 80px 34px}
+.top h1{font-size:90px;line-height:1;letter-spacing:-2px;font-weight:800}
+.top p{margin-top:14px;color:#F4C65D;font-size:28px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+main{display:flex;gap:24px;height:542px;padding:38px 80px 0}
+.label{font-size:17px;font-weight:800;letter-spacing:2px;color:#566377}
+/* Stage preview mock: only the chosen name and a waiting chip, never the roster. */
+.stage{position:relative;flex:1 1 auto;overflow:hidden;border-radius:30px;background:#18283D;color:#FAF7EF;box-shadow:0 12px 0 rgba(24,40,61,.16)}
+.beam{position:absolute;left:50%;top:0;width:780px;height:100%;transform:translateX(-50%);clip-path:polygon(45.5% 0,54.5% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(244,198,93,.66) 0%,rgba(244,198,93,.26) 52%,rgba(244,198,93,.08) 100%)}
+.floor{position:absolute;left:50%;bottom:66px;width:590px;height:124px;transform:translateX(-50%);border-radius:50%;background:#247D78;border:3px solid rgba(244,198,93,.6)}
+.floor::after{content:"";position:absolute;left:50%;top:50%;width:244px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(244,198,93,.42)}
+.stage-copy{position:absolute;left:0;right:0;top:70px;text-align:center}
+.kicker{font-size:18px;font-weight:800;letter-spacing:6px;color:#F4C65D}
+.stage-name{margin-top:14px;font-size:92px;font-weight:800;line-height:1.05;letter-spacing:-2px;color:#FAF7EF}
+.wait{display:inline-block;margin-top:22px;padding:9px 26px;border-radius:999px;background:#FAF7EF;color:#18283D;font-size:21px;font-weight:800}
+.wait i{display:inline-block;width:12px;height:12px;margin-right:10px;border-radius:50%;background:#247D78;vertical-align:1px}
+.stage-caption{position:absolute;left:34px;right:34px;bottom:22px;display:flex;justify-content:space-between;font-size:17px;font-weight:700;letter-spacing:1px;color:#cfd9e6}
+.stage-caption b{color:#F4C65D}
+/* Teacher column: mode pills and the private record that stays off the projector. */
+.side{display:flex;flex-direction:column;gap:20px;width:520px}
+.card{border:3px solid #18283D;border-radius:24px;background:#fffdf8;padding:22px 24px;box-shadow:0 5px 0 #18283D}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.pill{padding:10px 14px;border:3px solid #18283D;border-radius:15px;background:#fff;box-shadow:0 4px 0 #18283D;font-size:21px;font-weight:800;text-align:center;white-space:nowrap}
+.pill.on{background:#F4C65D}
+.note{margin-top:13px;font-size:16px;font-weight:700;color:#566377}
+.record{flex:1 1 auto;display:flex;flex-direction:column}
+.rows{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+.row{display:flex;align-items:center;gap:12px}
+.seq{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#18283D;color:#FAF7EF;font-size:16px;font-weight:800}
+.who{flex:1 1 auto;font-size:22px;font-weight:800}
+.chip{padding:4px 14px;border-radius:999px;font-size:16px;font-weight:800}
+.chip.invited{background:#F4C65D;color:#18283D}
+.chip.answered{background:#247D78;color:#FAF7EF}
+.chip.passed{border:2px solid #b9b2a2;background:#f3eee2;color:#566377}
+.record .note{margin-top:auto;padding-top:12px}
+.foot{position:absolute;left:0;right:0;bottom:0;background:#18283D;color:#FAF7EF;padding:24px 80px;font-size:32px;font-weight:800;letter-spacing:.5px}
+.foot span{color:#F4C65D}
+</style></head><body>
+<header class="top"><h1>Spotlight</h1><p>Every student. A chance to shine.</p></header>
+<main>
+  <section class="stage">
+    <div class="beam"></div>
+    <div class="floor"></div>
+    <div class="stage-copy">
+      <div class="kicker">NEXT UP</div>
+      <div class="stage-name">Student 07</div>
+      <div class="wait"><i></i>Waiting for the teacher</div>
+    </div>
+    <div class="stage-caption"><span>STAGE PREVIEW · <b>FICTIONAL DEMO</b></span><span>NO ROSTER ON THE PROJECTOR</span></div>
+  </section>
+  <aside class="side">
+    <section class="card">
+      <div class="label">PICK MODE</div>
+      <div class="modes">
+        <span class="pill on">Balanced turns</span><span class="pill">Shuffle cycles</span>
+        <span class="pill">Pure random</span><span class="pill">Teacher choice</span>
+      </div>
+      <p class="note">Seeded draw · rejection sampling · no Math.random</p>
+    </section>
+    <section class="card record">
+      <div class="label">PRIVATE RECORD · TEACHER ONLY</div>
+      <div class="rows">
+        <div class="row"><span class="seq">3</span><span class="who">Student 12</span><span class="chip answered">Answered</span></div>
+        <div class="row"><span class="seq">2</span><span class="who">Student 07</span><span class="chip invited">Invited</span></div>
+        <div class="row"><span class="seq">1</span><span class="who">Student 19</span><span class="chip passed">Passed</span></div>
+      </div>
+      <p class="note">Counts, notes and pass history stay on this device and never reach the projector.</p>
+    </section>
+  </aside>
+</main>
+<footer class="foot">Pick fairly. <span>Keep records private.</span> Never show the roster.</footer>
+</body></html>
