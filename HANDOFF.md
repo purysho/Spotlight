@@ -30,8 +30,9 @@ Browser tests used Playwright Chromium with `PLAYWRIGHT_BROWSERS_PATH=/tmp/spotl
 
 ## Not verified here
 
-- Windows and macOS packages cannot be built or executed in this Linux workspace. They depend on the native GitHub Actions runners (`windows-latest`, `macos-latest` arm64, `macos-15-intel` x64) and their smoke steps.
-- The rewritten **Build desktop apps** workflow has been parsed and reviewed locally but has not been executed on GitHub.
+- Windows and macOS packages cannot be built or executed in this Linux workspace. They depend on GitHub's hosted Windows and macOS runners (`windows-latest`, `macos-15-intel`), their smoke steps, and the macOS-only `scripts/verify-macos-dmg.mjs`.
+- The **Build desktop apps** workflow has been parsed and reviewed locally. On its first GitHub run (manual run 5082595910) the Windows, macOS Intel and Linux jobs built and smoke-checked successfully, but the macOS Apple Silicon job was never allocated a runner ("not acquired by Runner of type hosted ... Internal server error" after ~15 minutes queued on `macos-latest`), so `verify` and `publish` were skipped. GitHub's hosted arm64 macOS pool is capacity-constrained and pinning `macos-15`/`macos-14` uses the same pool.
+- Fix applied: the Apple Silicon DMG now cross-packages on `macos-15-intel` (`--mac dmg --arm64`) and is verified with the new macOS-only `scripts/verify-macos-dmg.mjs` (mount DMG, check bundle version and arm64 Mach-O arch), while Windows, Intel macOS and Linux keep the `--smoke` launch. The updated workflow and that script have not run on GitHub yet.
 - No public Release, installer download or Pages site exists yet.
 - No code signing/notarisation, independent accessibility audit, penetration test or classroom pilot.
 - Service-worker offline reload is covered only indirectly; a manual airplane-mode reload test is recommended.
@@ -41,7 +42,7 @@ Browser tests used Playwright Chromium with `PLAYWRIGHT_BROWSERS_PATH=/tmp/spotl
 1. Extract `Spotlight-source.zip` and add the `Spotlight` folder as a local repository in GitHub Desktop; publish it to `purysho/Spotlight` on `main`.
 2. In GitHub repository settings, set **Pages -> Build and deployment -> Source** to **GitHub Actions**.
 3. Confirm **CI** passes and **Deploy GitHub Pages** completes; the PWA should be at <https://purysho.github.io/Spotlight/>.
-4. Optionally test packaging first: **Actions -> Build desktop apps -> Run workflow**. This builds all five installers on native runners, runs the unpacked smoke checks, verifies checksums and uploads five seven-day workflow artifacts (`spotlight-windows-x64`, `spotlight-macos-arm64`, `spotlight-macos-x64`, `spotlight-linux-x64` with both Linux files, and `spotlight-checksums`) — six files in total. No Release is created.
+4. Optionally test packaging first: **Actions -> Build desktop apps -> Run workflow**. This builds all five installers on GitHub's hosted Windows and macOS runners (both macOS DMGs on `macos-15-intel`), runs the unpacked smoke checks plus the Apple Silicon DMG mount/architecture check, verifies checksums and uploads five seven-day workflow artifacts (`spotlight-windows-x64`, `spotlight-macos-arm64`, `spotlight-macos-x64`, `spotlight-linux-x64` with both Linux files, and `spotlight-checksums`) — six files in total. No Release is created. A run queued on the old `macos-latest` entry came from the previous workflow file; upload the updated workflow, cancel it and start a fresh run.
 5. Push tag `v1.0.0` from a terminal opened through GitHub Desktop:
    ```sh
    git tag v1.0.0
@@ -64,7 +65,7 @@ Full detail: `docs/release.md` and `README.md`.
 - Release tag must equal `v` + `package.json` version; release notes file is `docs/release-notes-<tag>.md`.
 - Text on navy brand surfaces uses `var(--on-brand)`; `--cream` is the page background and turns dark in dark mode, so it must never be used as text colour on `--brand-ink` surfaces.
 - Dialogs are native `<dialog>` elements with `className="modal modal-${size}"` and an inner `.modal-card`; keep explicit `color: var(--ink)` on `dialog.modal`.
-- `.github/workflows/desktop-release.yml` is named **Build desktop apps**. Only the `publish` job has `contents: write` and it must only run for `refs/tags/v*`. Manual runs build, smoke-check, checksum and upload candidate artifacts, and must never create or modify a Release.
+- `.github/workflows/desktop-release.yml` is named **Build desktop apps**. Only the `publish` job has `contents: write` and it must only run for `refs/tags/v*`. Manual runs build, check, checksum and upload candidate artifacts, and must never create or modify a Release. Both macOS DMGs build on `macos-15-intel`; do not switch them back to `macos-latest` unless GitHub's arm64 macOS capacity has recovered.
 - `artifacts/` screenshots are local verification aids and are excluded from `Spotlight-source.zip`.
 
 ## Known limitations to communicate honestly

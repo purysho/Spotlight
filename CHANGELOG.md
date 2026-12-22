@@ -20,7 +20,7 @@ First complete source release. It is ready to publish as `v1.0.0`; binaries beco
 - Installable PWA manifest, generated SVG-derived icons, versioned service worker and offline app shell.
 - Hardened Electron desktop shell (`app://spotlight`, sandboxed renderer, minimal preload bridge, denied permissions/navigation/popups).
 - electron-builder configuration for Windows x64 NSIS, macOS arm64/x64 DMG and Linux x64 AppImage + Debian package, with fixed artifact names.
-- GitHub Actions for CI, Pages deployment and tag-only desktop releases with checksum generation/verification and candidate manual builds.
+- GitHub Actions for CI, Pages deployment and the **Build desktop apps** workflow: tag-only desktop releases with checksum generation/verification, manual candidate builds that never publish, and the Apple Silicon DMG cross-packaged on the Intel macOS runner (with DMG mount and architecture check) because GitHub's hosted arm64 macOS pool is capacity-constrained.
 - Unit/fairness/session tests, seven Playwright browser flows, dist verification, artifact verification, unpacked smoke check and source packager.
 - Project documentation, privacy/accessibility notes, release guide, security policy, contributing guide, handoff notes and marketing copy.
 

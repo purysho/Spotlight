@@ -47,6 +47,13 @@ jobs:
     needs: version
     strategy:
       fail-fast: false
+      # GitHub's hosted arm64 macOS pool (macos-latest, macos-15, macos-14) is
+      # capacity-constrained and often queues for a long time or never allocates
+      # a runner ("not acquired by Runner of type hosted"). Spotlight has no
+      # native modules, so electron-builder cross-packages the official arm64
+      # Electron runtime on the fast Intel macOS image instead. The Apple Silicon
+      # DMG cannot be launch-smoked on Intel, so it is verified by mounting the
+      # DMG and checking its version and Mach-O architecture.
       matrix:
         include:
           - label: Windows x64 installer
@@ -55,18 +62,21 @@ jobs:
             build_flag: --win --x64
             artifact: spotlight-windows-x64
             paths: dist-desktop/Spotlight-Windows-x64-Setup.exe
+            check: launch
           - label: macOS Apple Silicon DMG
-            os: macos-latest
+            os: macos-15-intel
             arch: arm64
             build_flag: --mac dmg --arm64
             artifact: spotlight-macos-arm64
             paths: dist-desktop/Spotlight-macOS-arm64.dmg
+            check: dmg-arch
           - label: macOS Intel DMG
             os: macos-15-intel
             arch: x64
             build_flag: --mac dmg --x64
             artifact: spotlight-macos-x64
             paths: dist-desktop/Spotlight-macOS-x64.dmg
+            check: launch
           - label: Linux AppImage and .deb
             os: ubuntu-latest
             arch: x64
@@ -75,6 +85,7 @@ jobs:
             paths: |
               dist-desktop/Spotlight-Linux-x64.AppImage
               dist-desktop/Spotlight-Linux-x64.deb
+            check: launch
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
@@ -109,9 +120,13 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a node scripts/smoke-unpacked.mjs
 
-      - name: Smoke launch unpacked build (macOS and Windows)
-        if: runner.os != 'Linux'
+      - name: Smoke launch unpacked build (macOS x64 and Windows)
+        if: runner.os != 'Linux' && matrix.check == 'launch'
         run: node scripts/smoke-unpacked.mjs
+
+      - name: Verify Apple Silicon DMG (mount, version, Mach-O architecture)
+        if: matrix.check == 'dmg-arch'
+        run: node scripts/verify-macos-dmg.mjs dist-desktop/Spotlight-macOS-arm64.dmg arm64
 
       - name: Upload platform installer
         uses: actions/upload-artifact@v4

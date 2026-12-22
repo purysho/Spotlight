@@ -12,6 +12,7 @@
 | `npm run test:e2e` | Playwright: seven browser flows against the built `dist/` served under `/Spotlight/`. |
 | `npm run build:desktop` | Typechecks and builds the relative-base bundle used by Electron. |
 | `npm run smoke:unpacked` | Launches the packaged/unpacked Electron binary with `--smoke`; use `xvfb-run -a` on headless Linux. |
+| `node scripts/verify-macos-dmg.mjs <dmg> <arch>` | macOS only: mounts a DMG, checks there is one `.app` whose version matches `package.json` and whose executable has exactly the expected Mach-O architecture. Used for the cross-packaged Apple Silicon DMG, which cannot be launch-smoked on the Intel runner. |
 | `npm run verify:artifacts -- <dir>` | Validates the five release filenames and minimum sizes; add `--write-sums` to generate `SHA256SUMS.txt`. |
 
 ## Test coverage map
@@ -20,7 +21,7 @@
 - `tests/fairness.test.ts`: deterministic fairness properties, including one invitation per eligible pupil per cycle across many seeds and pupil counts.
 - `tests/session.test.ts`: IndexedDB repository, compare-and-swap conflicts, finalisation/history and revision behaviour.
 - `tests/e2e.spec.ts`: first-run workspace and demo; pending versus committed outcome; reload persistence with no off-origin request; projector sanitisation and live update; single-screen stage and neutral cover; Simplified Chinese persistence; complex-mode skill/rating flow without changing eligibility.
-- `scripts/verify-dist.mjs`, `scripts/verify-artifacts.mjs`, `scripts/smoke-unpacked.mjs`: post-build and packaging guards used by CI and release workflows.
+- `scripts/verify-dist.mjs`, `scripts/verify-artifacts.mjs`, `scripts/smoke-unpacked.mjs`, `scripts/verify-macos-dmg.mjs`: post-build and packaging guards used by CI and release workflows. The first three run in this workspace; the macOS DMG checker only runs on the macOS runner because it needs `hdiutil`, `plutil` and `lipo`.
 
 ## What was run for this version
 
@@ -46,7 +47,7 @@ See [Release notes](release-notes-v1.0.0.md) for the complete v1.0.0 summary.
 
 ## Not covered in this workspace
 
-- The **Build desktop apps** workflow has been parsed and reviewed locally but not executed on GitHub; its first real run will be the owner's manual candidate build or tag push.
+- The **Build desktop apps** workflow has been parsed and reviewed locally. Its first GitHub run built and smoke-checked Windows, macOS Intel and Linux, but the macOS Apple Silicon job (then on `macos-latest`) was never allocated a runner because GitHub's hosted arm64 macOS pool was capacity-constrained; the workflow now cross-packages that DMG on `macos-15-intel` instead. The updated workflow, including `scripts/verify-macos-dmg.mjs`, has not yet run on GitHub — that script needs macOS tools (`hdiutil`, `lipo`, `plutil`) and could not be executed in this Linux workspace.
 - There is no automated visual-regression or contrast assertion; theme readability was checked by capturing and inspecting screenshots.
 - Windows and macOS installers, code signing/notarisation and native smoke launches must run on their own GitHub Actions runners.
 - No manual screen-reader, high-contrast or real-classroom pilot has been performed.

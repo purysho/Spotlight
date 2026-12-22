@@ -73,7 +73,7 @@ This ZIP is the **source project**, not the installers. Upload it to GitHub, the
    git push origin v1.0.0
    ```
 
-4. Watch **Actions -> Build desktop apps**. Only a pushed `v*` tag publishes. Four native runners build the apps and smoke-check each unpacked build, a `verify` job writes and verifies `SHA256SUMS.txt`, and the tag-only `publish` job refuses to overwrite an existing Release before attaching the fixed assets:
+4. Watch **Actions -> Build desktop apps**. Only a pushed `v*` tag publishes. Three hosted runner images build the apps (both macOS DMGs on the Intel macOS image, because GitHub's arm64 macOS pool is capacity-constrained), the Windows, Intel Mac and Linux builds get an unpacked `--smoke` launch check, the Apple Silicon DMG is checked by mounting it and confirming its version and arm64 architecture, a `verify` job writes and verifies `SHA256SUMS.txt`, and the tag-only `publish` job refuses to overwrite an existing Release before attaching the fixed assets:
 
 | Platform | Release asset | Install experience |
 | --- | --- | --- |

@@ -98,6 +98,7 @@ def main() -> int:
             f"{TOP}/electron-builder.yml",
             f"{TOP}/docs/release-notes-v1.0.0.md",
             f"{TOP}/.github/workflows/desktop-release.yml",
+            f"{TOP}/scripts/verify-macos-dmg.mjs",
             f"{TOP}/.github/workflows/pages.yml",
         ]
         missing = [name for name in required if name not in names]

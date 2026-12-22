@@ -53,8 +53,8 @@ Verified in the Linux development workspace against the committed lockfile:
 
 Not built or run in this workspace:
 
-- `Spotlight-Windows-x64-Setup.exe`, `Spotlight-macOS-arm64.dmg` and `Spotlight-macOS-x64.dmg`. These are produced only by the `windows-latest`, `macos-latest` (arm64) and `macos-15-intel` jobs in `.github/workflows/desktop-release.yml` (**Build desktop apps**), each followed by its own unpacked `--smoke` launch check.
-- The **Build desktop apps** workflow itself has not been run on GitHub from this workspace.
+- `Spotlight-Windows-x64-Setup.exe`, `Spotlight-macOS-arm64.dmg` and `Spotlight-macOS-x64.dmg`. These are produced only by the `windows-latest` and `macos-15-intel` jobs in `.github/workflows/desktop-release.yml` (**Build desktop apps**). Windows and the Intel macOS DMG get an unpacked `--smoke` launch check; the Apple Silicon DMG is cross-packaged on the Intel macOS runner (GitHub's hosted arm64 macOS pool is capacity-constrained) and verified by mounting the image and checking its version and arm64 architecture rather than a native launch.
+- The Apple Silicon DMG has not been launched on an Apple Silicon Mac by the maintainer; test it once on real hardware before sharing it widely.
 - No code signing, notarisation, independent accessibility/security audit or real-classroom pilot has been completed.
 
 ## Getting started
